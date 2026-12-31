@@ -1,5 +1,5 @@
 // Red primero, para recibir las mejoras; copia local si no hay conexión.
-const C = 'innegociables-v1', F = ['./', 'almacen.js', 'archivo.woff2', 'manifest.webmanifest', 'icono-180.png', 'icono-512.png'];
+const C = 'innegociables-v2', F = ['./', 'almacen.js', 'geist.woff2', 'manifest.webmanifest', 'icono-180.png', 'icono-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('innegociables-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
