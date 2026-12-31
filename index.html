@@ -13,7 +13,7 @@
 <style>
 @font-face{font-family:Geist;src:url(geist.woff2) format('woff2');font-weight:400 700;font-display:swap}
 @property --p{syntax:'<number>';inherits:false;initial-value:0}
-:root{color-scheme:light dark;--bg:#fff;--ink:#0a0a0a;--soft:#666;--line:#e4e4e4;--mute:#f3f3f3;--faint:#c9c9c9;--out:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#0a0a0a;--soft:#666;--line:#e4e4e4;--mute:#f3f3f3;--faint:#c9c9c9;--ok:#0c9150;--mid:#f58a07;--bad:#e5383b;--out:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1)}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fafafa;--soft:#9c9c9c;--line:#272727;--mute:#161616;--faint:#4a4a4a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Geist,-apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
@@ -37,7 +37,8 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 
 /* la esfera: se llena según el porcentaje */
 .dot{display:block;flex:none;width:18px;height:18px;border-radius:50%;position:relative}
-.dot.v{border:1.5px solid var(--ink);background:conic-gradient(var(--ink) calc(var(--p)*1%),transparent 0) border-box}
+.ok{--c:var(--ok)}.mid{--c:var(--mid)}.bad{--c:var(--bad)}
+.dot.v{border:1.5px solid var(--c);background:conic-gradient(var(--c) calc(var(--p)*1%),transparent 0) border-box}
 .dot.f::after,.dot.no::after{content:"";position:absolute;inset:0;margin:auto;border-radius:9px}
 .dot.f::after{width:4px;height:4px;background:var(--faint)}
 .dot.no::after{width:9px;height:1.5px;background:var(--soft)}
@@ -54,10 +55,12 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .top .link{font-size:14px;color:var(--soft)}
 .tip{border:1px solid var(--faint);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:10px}
 .now-row{display:flex;align-items:center;gap:22px;margin:22px 0 20px}
-#dial{width:148px;height:148px;flex:none;border-radius:50%;isolation:isolate;position:relative;display:grid;place-items:center;border:2px solid var(--ink);background:conic-gradient(var(--ink) calc(var(--p)*1%),var(--bg) 0) border-box;transition:--p .42s var(--out)}
-#dial.none{border-color:var(--faint)}
-#pct{color:#fff;mix-blend-mode:difference;font-size:46px;font-weight:600;letter-spacing:-.04em;line-height:1;display:flex;align-items:baseline}
-#pct small{font-size:20px;font-weight:500;letter-spacing:0;margin-left:2px}
+#dial{width:148px;height:148px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;border:2px solid var(--c);background:conic-gradient(var(--c) calc(var(--p)*1%),transparent 0) border-box;transition:--p .42s var(--out)}
+#dial.none{--c:var(--faint)}
+/* copia oscura del número, visible solo sobre la parte llena */
+#over{position:absolute;inset:-2px;display:grid;place-items:center;color:#0a0a0a;-webkit-mask:conic-gradient(#000 calc(var(--p)*1%),transparent 0);mask:conic-gradient(#000 calc(var(--p)*1%),transparent 0);transition:--p .42s var(--out)}
+.pct{font-size:46px;font-weight:600;letter-spacing:-.04em;line-height:1;display:flex;align-items:baseline}
+.pct small{font-size:20px;font-weight:500;letter-spacing:0;margin-left:2px}
 #date{font-size:24px;font-weight:600;line-height:1.15;letter-spacing:-.025em}
 #date span{display:block}
 #num{font-size:14px;color:var(--soft);margin-top:6px}
@@ -147,7 +150,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
  .band{padding-block:40px}
  #day .cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);margin-top:20px}
  .now-row{flex-direction:column;align-items:flex-start;margin:28px 0 16px}
- #dial{width:208px;height:208px}#pct{font-size:66px}#pct small{font-size:26px}
+ #dial{width:208px;height:208px}.pct{font-size:66px}.pct small{font-size:26px}
  label.note{margin-top:20px}
  dialog{margin:auto;border-radius:18px;transform:scale(.97)}
  @starting-style{dialog[open]{transform:scale(.97)}}
@@ -160,7 +163,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
  #grid .dot{width:min(76%,22px);height:auto;aspect-ratio:1}
  .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,6vw,80px)}
 }
-@media(prefers-reduced-motion:reduce){#dial,.tick svg,summary svg{transition:none}.btn:active,#habits button:active:not(:disabled) .tick{transform:none}dialog,dialog[open]{transform:none;transition-property:opacity,overlay,display}}
+@media(prefers-reduced-motion:reduce){#dial,#over,.tick svg,summary svg{transition:none}.btn:active,#habits button:active:not(:disabled) .tick{transform:none}dialog,dialog[open]{transform:none;transition-property:opacity,overlay,display}}
 </style></head><body>
 <div id="demoNote"><div class="in"><span>Ejemplo inventado, visto desde el 14 de octubre de 2027. Nada se guarda.</span><button class="link" id="mReal">Ir a mi año</button></div></div>
 <section class="band" id="day"><div class="in">
@@ -168,7 +171,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
  <p id="tip" class="tip" hidden>Antes de apuntar nada, añádela a la pantalla de inicio: botón Compartir de Safari, «Añadir a pantalla de inicio». Úsala siempre desde ese icono, porque lo que guardes aquí en Safari no pasa a la app.</p>
  <div class="cols"><div>
    <div class="seg" id="tabs" role="group" aria-label="Día que rellenas"><button id="tY">Ayer</button><button id="tT">Hoy</button></div>
-   <div class="now-row"><div id="dial"><p id="pct" aria-live="polite"></p></div><div><p id="date"></p><p id="num"></p></div></div>
+   <div class="now-row"><div id="dial"><p id="pct" class="pct" aria-live="polite"></p><div id="over" aria-hidden="true"><p class="pct" id="pct2"></p></div></div><div><p id="date"></p><p id="num"></p></div></div>
    <p id="msg"></p>
   </div><div>
    <div id="habits"></div>
@@ -184,7 +187,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
  <div class="stats" id="stats"></div>
  <p id="bk" hidden><span id="bkT"></span> <button class="link" id="bkB">Guardar copia</button></p>
  <div id="grid"></div>
- <div class="key"><span><i class="dot v" style="--p:0"></i>0 %</span><span><i class="dot v" style="--p:25"></i>25 %</span><span><i class="dot v" style="--p:50"></i>50 %</span><span><i class="dot v" style="--p:75"></i>75 %</span><span><i class="dot v" style="--p:100"></i>100 %</span><span><i class="dot no"></i>Sin anotar</span><span><i class="dot f"></i>Por venir</span></div>
+ <div class="key"><span><i class="dot v bad" style="--p:0"></i>0 %</span><span><i class="dot v bad" style="--p:25"></i>25 %</span><span><i class="dot v mid" style="--p:50"></i>50 %</span><span><i class="dot v mid" style="--p:75"></i>75 %</span><span><i class="dot v ok" style="--p:100"></i>100 %</span><span><i class="dot no"></i>Sin anotar</span><span><i class="dot f"></i>Por venir</span></div>
 </div></section>
 
 <section class="band" id="sum"><div class="in two">
@@ -259,6 +262,7 @@ const today=()=>key(now()), yest=()=>add(today(),-1);
 const editable=k=>S().ready&&k>=START&&(k===today()||k===yest());
 const isReg=r=>!!r&&(r.hechos.length>0||!!r.nota.trim());
 const pct=r=>{const h=r.habitos;return h.length?Math.round(100*h.filter(x=>r.hechos.includes(x.id)).length/h.length):0};
+const lvl=p=>p===100?'ok':p>=50?'mid':'bad';
 const habitsOf=k=>k===today()||!S().days.get(k)?S().habits:S().days.get(k).habitos;
 const defSel=()=>{const t=today();if(t<START)return START;return now().getHours()<4&&yest()>=START?yest():t};
 
@@ -292,10 +296,10 @@ const base=k=>{const r=S().days.get(k),h=habitsOf(k);return{fecha:k,habitos:h,he
 const paintDay=()=>{
  const r=base(sel), ed=editable(sel), reg=isReg(r), t=today(), y=yest(), p=pct(r);
  document.body.className=mode;$('demoNote').hidden=mode!=='demo';$('mDemo').hidden=mode==='demo';
- $('dial').className=reg?'':'none';$('dial').style.setProperty('--p',reg?p:0);
+ $('dial').className=reg?lvl(p):'none';for(const i of['dial','over'])$(i).style.setProperty('--p',reg?p:0);
  $('tabs').hidden=y<START;
  $('tY').setAttribute('aria-pressed',sel===y);$('tT').setAttribute('aria-pressed',sel===t);
- $('pct').innerHTML=reg?p+'<small>%</small>':'–';
+ $('pct').innerHTML=$('pct2').innerHTML=reg?p+'<small>%</small>':'–';
  const[wd,dm]=long(sel).split(', ');$('date').innerHTML='<span>'+wd[0].toUpperCase()+wd.slice(1)+'</span>'+dm;$('num').textContent='Día '+dayNo(sel)+' de '+dayNo(sel.slice(0,4)+'-12-31');
  const prev=S().days.get(add(sel,-1)), hasPrev=sel>START;
  let m='';
@@ -345,7 +349,7 @@ const paintYear=()=>{
  buildGrid();
  const D=S().days,t=today(),y0=year+'-01-01',y1=year+'-12-31';
  for(const b of $('grid').querySelectorAll('button')){
-  const k=b.dataset.k,r=D.get(k),reg=isReg(r),c=reg?'v':k<t?'no':'f';
+  const k=b.dataset.k,r=D.get(k),reg=isReg(r),c=reg?'v '+lvl(pct(r)):k<t?'no':'f';
   b.firstChild.className='dot '+c;b.firstChild.style.setProperty('--p',reg?pct(r):0);b.className=k===t?'now':'';
   b.setAttribute('aria-label',long(k)+': '+(reg?pct(r)+' %':k<t?'sin registrar':'pendiente'));
  }
@@ -368,7 +372,7 @@ const paintYear=()=>{
  }
  const N=[...D.values()].filter(r=>r.fecha.startsWith(year+'')&&r.nota.trim()).sort((a,b)=>a.fecha<b.fecha?1:-1);
  $('noteSec').hidden=!N.length;
- $('notes').innerHTML=(showAll?N:N.slice(0,5)).map(r=>`<li><i class="dot v" style="--p:${pct(r)}"></i><div><span class="small">${long(r.fecha)}, ${pct(r)} %</span><p>${esc(r.nota)}</p></div></li>`).join('');
+ $('notes').innerHTML=(showAll?N:N.slice(0,5)).map(r=>`<li><i class="dot v ${lvl(pct(r))}" style="--p:${pct(r)}"></i><div><span class="small">${long(r.fecha)}, ${pct(r)} %</span><p>${esc(r.nota)}</p></div></li>`).join('');
  $('more').hidden=N.length<=5;$('more').textContent=showAll?'Ver solo las últimas':`Ver las ${N.length} frases`;
 };
 $('more').onclick=()=>{showAll=!showAll;paintYear()};
@@ -379,7 +383,7 @@ $('grid').onclick=e=>{
  const r=S().days.get(k),reg=isReg(r),L=long(k);
  $('dt').textContent=L[0].toUpperCase()+L.slice(1);
  $('ds').textContent=k>today()?'Todavía no ha llegado':'Bloqueado, ya no se puede cambiar';
- $('dp').textContent=reg?pct(r)+' %':k>today()?'':'Sin anotar';$('dd').className=reg?'dot v':'';$('dd').style.setProperty('--p',reg?pct(r):0);$('dp').hidden=k>today();
+ $('dp').textContent=reg?pct(r)+' %':k>today()?'':'Sin anotar';$('dd').className=reg?'dot v '+lvl(pct(r)):'';$('dd').style.setProperty('--p',reg?pct(r):0);$('dp').hidden=k>today();
  $('dl').innerHTML=reg?r.habitos.map(h=>{const o=r.hechos.includes(h.id);return`<li><span>${esc(h.n)}</span><b class="${o?'':'x'}">${o?'Cumplido':'Fallado'}</b></li>`}).join(''):'';
  $('dn').textContent=reg?r.nota:'';$('dn').hidden=!(reg&&r.nota);
  $('dlg').showModal();
